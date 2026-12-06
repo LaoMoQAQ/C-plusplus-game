@@ -32,6 +32,9 @@ public:
 
     void Save();
 
+    // 把外观参数写进 UIAppearance（调滑条时即时生效）
+    void ApplyLook();
+
     bool TryExit();
     bool IsConfirming() const;
 
@@ -51,7 +54,7 @@ private:
 
     int choice;
 
-    static constexpr int ITEM_COUNT = 5;
+    static constexpr int ITEM_COUNT = 8;
 
     std::string items[ITEM_COUNT];
 

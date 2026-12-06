@@ -12,6 +12,9 @@ ConfigMenu::ConfigMenu()
     items[2] = "文字速度";
     items[3] = "全屏";
     items[4] = "自动播放";
+    items[5] = "菜单动画";
+    items[6] = "玻璃通透";
+    items[7] = "玻璃投影";
 
     highlight.Snap((float)MENU_Y);
 }
@@ -108,6 +111,12 @@ void ConfigMenu::Render(Renderer& renderer)
             value = config->IsFullscreen() ? "开启" : "关闭";
         else if(i == 4)
             value = config->IsAutoPlay() ? "开启" : "关闭";
+        else if(i == 5)
+            value = std::to_string(config->GetAnimMs()) + " ms";
+        else if(i == 6)
+            value = std::to_string(config->GetGlassTint()) + " %";
+        else if(i == 7)
+            value = std::to_string(config->GetGlassShadow()) + " %";
 
 
         std::string text;
@@ -216,6 +225,30 @@ void ConfigMenu::HandleInput(int key)
             if(config->IsAutoPlay())
             { config->SetAutoPlay(false); dirty = true; }
             break;
+
+        case 5:
+        {
+            int old = config->GetAnimMs();
+            int v = old - 20;
+            if(v < 60) v = 60;
+            if(v != old) { config->SetAnimMs(v); ApplyLook(); dirty = true; }
+        } break;
+
+        case 6:
+        {
+            int old = config->GetGlassTint();
+            int v = old - 5;
+            if(v < 0) v = 0;
+            if(v != old) { config->SetGlassTint(v); ApplyLook(); dirty = true; }
+        } break;
+
+        case 7:
+        {
+            int old = config->GetGlassShadow();
+            int v = old - 10;
+            if(v < 0) v = 0;
+            if(v != old) { config->SetGlassShadow(v); ApplyLook(); dirty = true; }
+        } break;
         }
     }
     else if(key == 4)
@@ -255,8 +288,54 @@ void ConfigMenu::HandleInput(int key)
             if(!config->IsAutoPlay())
             { config->SetAutoPlay(true); dirty = true; }
             break;
+
+        case 5:
+        {
+            int old = config->GetAnimMs();
+            int v = old + 20;
+            if(v > 400) v = 400;
+            if(v != old) { config->SetAnimMs(v); ApplyLook(); dirty = true; }
+        } break;
+
+        case 6:
+        {
+            int old = config->GetGlassTint();
+            int v = old + 5;
+            if(v > 90) v = 90;
+            if(v != old) { config->SetGlassTint(v); ApplyLook(); dirty = true; }
+        } break;
+
+        case 7:
+        {
+            int old = config->GetGlassShadow();
+            int v = old + 10;
+            if(v > 100) v = 100;
+            if(v != old) { config->SetGlassShadow(v); ApplyLook(); dirty = true; }
+        } break;
         }
     }
+}
+
+
+
+
+// ==========================================================
+// ApplyLook
+// ==========================================================
+//
+// 把当前的三个外观参数写进 UIAppearance，
+// 这样调滑条时菜单当场就能看到变化，不用先保存。
+
+void ConfigMenu::ApplyLook()
+{
+    if(config == nullptr)
+        return;
+
+    UIAppearance::Apply(
+        config->GetAnimMs(),
+        config->GetGlassTint(),
+        config->GetGlassShadow()
+    );
 }
 
 

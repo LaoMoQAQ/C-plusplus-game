@@ -68,6 +68,9 @@ bool Config::Load(const std::string& path)
         else if(key == "textSpeed") textSpeed = std::stoi(value);
         else if(key == "fullscreen") fullscreen = (value == "1" || value == "true");
         else if(key == "autoPlay")   autoPlay   = (value == "1" || value == "true");
+        else if(key == "animMs")      animMs      = std::stoi(value);
+        else if(key == "glassTint")   glassTint   = std::stoi(value);
+        else if(key == "glassShadow") glassShadow = std::stoi(value);
         else if(key == "bg")        resourceBg        = value;
         else if(key == "character") resourceCharacter = value;
         else if(key == "font")      resourceFont      = value;
@@ -97,7 +100,10 @@ bool Config::Save(const std::string& path)
     file << "bgm="       << bgmVolume << "\n";
     file << "se="        << seVolume  << "\n";
     file << "textSpeed=" << textSpeed << "\n";
-    file << "autoPlay="  << (autoPlay ? 1 : 0) << "\n\n";
+    file << "autoPlay="  << (autoPlay ? 1 : 0) << "\n";
+    file << "animMs="      << animMs      << "\n";
+    file << "glassTint="   << glassTint   << "\n";
+    file << "glassShadow=" << glassShadow << "\n\n";
 
     file << "[resource]\n";
     file << "bg="        << resourceBg        << "\n";
@@ -145,6 +151,49 @@ void Config::SetSEVolume(int value)    { seVolume  = value; }
 void Config::SetTextSpeed(int value)   { textSpeed = value; }
 void Config::SetFullscreen(bool value) { fullscreen = value; }
 void Config::SetAutoPlay(bool value)   { autoPlay   = value; }
+
+
+
+// ==========================================================
+// 外观参数
+// ==========================================================
+//
+// 都做了范围钳制，避免配置文件被手改坏之后出现
+// 负时长、全透明玻璃这种极端情况。
+
+int Config::GetAnimMs() const { return animMs; }
+
+void Config::SetAnimMs(int value)
+{
+    if(value < 60)  value = 60;
+    if(value > 400) value = 400;
+
+    animMs = value;
+}
+
+
+
+int Config::GetGlassTint() const { return glassTint; }
+
+void Config::SetGlassTint(int value)
+{
+    if(value < 0)   value = 0;
+    if(value > 90)  value = 90;
+
+    glassTint = value;
+}
+
+
+
+int Config::GetGlassShadow() const { return glassShadow; }
+
+void Config::SetGlassShadow(int value)
+{
+    if(value < 0)   value = 0;
+    if(value > 100) value = 100;
+
+    glassShadow = value;
+}
 
 
 

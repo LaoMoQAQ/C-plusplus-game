@@ -1,5 +1,7 @@
 #include "Game.h"
 
+#include "../ui/MenuCommon.h"
+
 #include <iostream>
 #include <ctime>
 #include <SDL_ttf.h>
@@ -298,6 +300,14 @@ bool Game::Init()
 
 
     // ---- 应用初始配置 ----
+
+    // 外观参数（动画时长 / 玻璃通透度 / 投影）写进全局，
+    // 菜单渲染时直接读，避免每帧传参
+    UIAppearance::Apply(
+        config.GetAnimMs(),
+        config.GetGlassTint(),
+        config.GetGlassShadow()
+    );
 
     lastBgmVolume  = config.GetBGMVolume();
     lastSeVolume   = config.GetSEVolume();

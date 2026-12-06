@@ -63,6 +63,22 @@ public:
 
 
 
+    // ---- 外观 ----
+
+    // 菜单高亮块滑动时长（毫秒），范围 60 ~ 400
+    int  GetAnimMs() const;
+    void SetAnimMs(int value);
+
+    // 液体玻璃通透度 0~100（对应 tintAlpha 0.00~0.90，越大越实）
+    int  GetGlassTint() const;
+    void SetGlassTint(int value);
+
+    // 液体玻璃投影强度 0~100（对应 shadow 0~60）
+    int  GetGlassShadow() const;
+    void SetGlassShadow(int value);
+
+
+
     // ---- 资源路径 ----
 
     std::string GetResourceBg()        const;
@@ -76,6 +92,11 @@ public:
 
 
 private:
+    // 外观参数（见 GetAnimMs 等）
+    int animMs      = 160;
+    int glassTint   = 52;
+    int glassShadow = 40;
+
 
     // 窗口
     int         width;

@@ -112,6 +112,16 @@ void AffectionMenu::Render(Renderer& renderer)
     // 面板盖住"标题 + 两条好感度 + 变化历史 + 页码"整块内容。
     // 内容大致在 x 470~1130、y 70~800 之间，四周各留 40 左右。
 
+    // ---- 面板与行布局 ----
+    //
+    // 面板 x = 430 ~ 1170。所有内容都要留在这个范围内，
+    // 右侧再留 NUM_MARGIN 的边距，避免数字贴边。
+    static constexpr int PANEL_RIGHT = 1170;
+    static constexpr int NUM_MARGIN  = 30;
+
+    static constexpr int BAR_X = 640;
+    static constexpr int BAR_W = 380;
+
     DrawMenuBackdrop(
         renderer,
         430.0f, 40.0f,
@@ -162,14 +172,14 @@ void AffectionMenu::Render(Renderer& renderer)
             value = it->second;
 
 
-        // 名字（右对齐到进度条左侧）
+        // 名字
         renderer.DrawText(name, 470, y);
 
 
         // 进度条背景
         renderer.DrawFilledRoundRect(
-            660, y + 6,
-            400, 24,
+            BAR_X, y + 6,
+            BAR_W, 24,
             8,
             40, 40, 40, 200
         );
@@ -177,13 +187,13 @@ void AffectionMenu::Render(Renderer& renderer)
 
         // 进度条前景
         // 满格值 100（对应 MAX_AFFECTION）
-        int filledW = value * 400 / 100;
-        if(filledW > 400) filledW = 400;
+        int filledW = value * BAR_W / 100;
+        if(filledW > BAR_W) filledW = BAR_W;
 
         if(filledW > 0)
         {
             renderer.DrawFilledRoundRect(
-                660, y + 6,
+                BAR_X, y + 6,
                 filledW, 24,
                 8,
                 90, 140, 210, 230
@@ -191,11 +201,19 @@ void AffectionMenu::Render(Renderer& renderer)
         }
 
 
-        // 数值
+        // 数值：右对齐到面板内侧
+        //
+        // 原来写死 x=1090 且左对齐，"25 / 100" 会画到 1220 左右，
+        // 直接超出面板右边界（1170）。
         std::string numStr =
             std::to_string(value) + " / 100";
 
-        renderer.DrawText(numStr, 1090, y);
+        DrawRightAlignedText(
+            renderer,
+            numStr,
+            PANEL_RIGHT - NUM_MARGIN,
+            y
+        );
 
 
         y += 70;
@@ -272,11 +290,27 @@ void AffectionMenu::Render(Renderer& renderer)
 
 
             // ---- 卡片底 ----
+            //
+            // 原来是一块纯色圆角矩形，和整个界面的玻璃材质不统一。
+            // 改用 DrawGlassPanel：内部会折射背景模糊，
+            // 卡片看起来像一小块磨砂玻璃片。
 
-            renderer.DrawFilledRoundRect(
-                CARD_X, cy, CARD_W, CARD_H, 12,
-                14, 16, 24, 175
-            );
+            {
+                // 卡片比主面板更通透一点，避免一叠卡片糊成一片
+                // 卡片比主面板更通透：本身面积小，
+                // 太实就变成和主面板一样的深色块，看不出玻璃层
+                float cardTint = UIAppearance::GlassTint() * 0.55f;
+
+                renderer.DrawGlassPanel(
+                    (float)CARD_X, (float)cy,
+                    (float)CARD_W, (float)CARD_H,
+                    12.0f,
+                    0.05f, 0.055f, 0.075f,
+                    cardTint,
+                    0.85f,
+                    UIAppearance::GlassShadow() * 0.35f
+                );
+            }
 
 
             // ---- 时间线：圆点 + 竖线 ----

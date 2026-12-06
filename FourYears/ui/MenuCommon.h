@@ -36,6 +36,59 @@ inline float SmoothFactor(float perFrame, float delta)
 
 
 // ==========================================================
+// 全局外观参数
+// ==========================================================
+//
+// 这些值由 Config 加载后一次性写进来，菜单渲染时直接读。
+//
+// 为什么不每个菜单都持有一个 Config*：
+//   菜单数量多，逐个传指针要改一堆构造函数和绑定代码；
+//   而且这几个值全局统一，没有「不同菜单不同参数」的需求。
+//
+// Game::Init 里调一次 ApplyAppearance 即可。
+
+namespace UIAppearance
+{
+    // 高亮块滑动时长（秒）
+    inline float g_animSeconds = 0.16f;
+
+    // 玻璃通透度（对应 DrawGlassPanel 的 tintAlpha）
+    inline float g_glassTint = 0.52f;
+
+    // 玻璃投影强度（对应 DrawGlassPanel 的 shadow）
+    inline float g_glassShadow = 24.0f;
+
+
+    inline void Apply(int animMs, int glassTint, int glassShadow)
+    {
+        // 时长：60~400ms
+        if(animMs < 60)  animMs = 60;
+        if(animMs > 400) animMs = 400;
+
+        g_animSeconds = (float)animMs / 1000.0f;
+
+        // 通透度：0~90 映射到 0.00~0.90
+        if(glassTint < 0)  glassTint = 0;
+        if(glassTint > 90) glassTint = 90;
+
+        g_glassTint = (float)glassTint / 100.0f;
+
+        // 投影：0~100 映射到 0~60
+        if(glassShadow < 0)   glassShadow = 0;
+        if(glassShadow > 100) glassShadow = 100;
+
+        g_glassShadow = (float)glassShadow * 0.6f;
+    }
+
+
+    inline float AnimSeconds()  { return g_animSeconds; }
+    inline float GlassTint()    { return g_glassTint; }
+    inline float GlassShadow()  { return g_glassShadow; }
+}
+
+
+
+// ==========================================================
 // 高亮块滑动（时间驱动补间）
 // ==========================================================
 //
@@ -59,11 +112,13 @@ class SlideAnim
 public:
 
     // duration：一次完整滑动耗时（秒）
-    explicit SlideAnim(float duration = 0.16f)
+    //
+    // 默认 -1 表示「跟随 UIAppearance 的全局设置」，
+    // 每次 Update 时重新取，这样调滑条能立刻生效，
+    // 不需要重建菜单对象。
+    explicit SlideAnim(float duration = -1.0f)
         : duration(duration)
     {
-        if(this->duration < 0.01f)
-            this->duration = 0.01f;
     }
 
 
@@ -73,7 +128,9 @@ public:
         from = value;
         to = value;
         current = value;
-        elapsed = duration;
+
+        // 直接标记为「已完成」，用一个大值避免和时长比较
+        elapsed = 1e9f;
     }
 
 
@@ -92,7 +149,13 @@ public:
 
     void Update(float delta)
     {
-        if(elapsed >= duration)
+        // 每帧重新取时长：滑条调整后立刻生效
+        float dur = (duration > 0.0f) ? duration : UIAppearance::AnimSeconds();
+
+        if(dur < 0.01f)
+            dur = 0.01f;
+
+        if(elapsed >= dur)
         {
             current = to;
             return;
@@ -100,13 +163,13 @@ public:
 
         elapsed += delta;
 
-        if(elapsed >= duration)
+        if(elapsed >= dur)
         {
             current = to;
             return;
         }
 
-        float t = elapsed / duration;
+        float t = elapsed / dur;
 
         // EaseOutCubic：起步快、收尾平滑
         float u = 1.0f - t;
@@ -120,12 +183,16 @@ public:
 
     float Target() const { return to; }
 
-    bool Settled() const { return elapsed >= duration; }
+    bool Settled() const
+    {
+        float dur = (duration > 0.0f) ? duration : UIAppearance::AnimSeconds();
+        return elapsed >= dur;
+    }
 
 
 private:
 
-    float duration = 0.16f;
+    float duration = -1.0f;   // -1 = 跟随全局设置
 
     float from = 0.0f;
     float to = 0.0f;
@@ -527,14 +594,54 @@ inline void DrawMenuBackdrop(
     );
 
     // 玻璃面板
+    //
+    // 通透度和投影从 UIAppearance 读，可在设置里用滑条调。
     renderer.DrawGlassPanel(
         panelX, panelY, panelW, panelH,
         radius,
         0.04f, 0.045f, 0.06f,
-        0.52f,      // 通透度
-        0.96f,      // 整体不透明度
-        24.0f       // 投影强度
+        UIAppearance::GlassTint(),
+        0.96f,
+        UIAppearance::GlassShadow()
     );
+}
+
+
+
+// ==========================================================
+// 右对齐文字
+// ==========================================================
+//
+// 量出文字宽度，从 right 往左推。
+// 没有字体信息时退化成左对齐（至少不会画丢）。
+
+inline void DrawRightAlignedText(
+    Renderer& renderer,
+    const std::string& text,
+    int right,
+    int y,
+    TTF_Font* font = nullptr,
+    SDL_Color color = SDL_Color{ 255, 255, 255, 255 }
+)
+{
+    if(text.empty())
+        return;
+
+    int w = 0, h = 0;
+
+    if(font && renderer.MeasureText(text, font, w, h))
+    {
+        renderer.DrawText(text, right - w, y, font, color);
+        return;
+    }
+
+    if(renderer.MeasureText(text, w, h))
+    {
+        renderer.DrawText(text, right - w, y);
+        return;
+    }
+
+    renderer.DrawText(text, right, y);
 }
 
 // ==========================================================
