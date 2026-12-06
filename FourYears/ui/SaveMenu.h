@@ -213,13 +213,10 @@ private:
 
 
     // 高亮块显示位置（平滑后的左上角）
-    float displayX = (float)GRID_X;
-    float displayY = (float)GRID_Y;
+    // 高亮块滑动（时间驱动补间，二维）
+    SlideAnim2D highlight;
 
-    static constexpr float HL_ANIM_SPEED      = 0.25f;
-    static constexpr float HL_ANIM_SPEED_FAST = 0.55f;
 
-    float hlSpeed = HL_ANIM_SPEED;
 
 };
 

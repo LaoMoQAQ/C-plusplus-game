@@ -13,7 +13,7 @@ ConfigMenu::ConfigMenu()
     items[3] = "全屏";
     items[4] = "自动播放";
 
-    displayHighlightY = (float)MENU_Y;
+    highlight.Snap((float)MENU_Y);
 }
 
 
@@ -33,14 +33,8 @@ void ConfigMenu::SetConfig(Config* config)
 
 void ConfigMenu::Update(float delta)
 {
-    float target = (float)(MENU_Y + choice * MENU_GAP);
-
-    float diff = target - displayHighlightY;
-
-    if(diff > -0.5f && diff < 0.5f)
-        displayHighlightY = target;
-    else
-        displayHighlightY += diff * SmoothFactor(hlSpeed, delta);
+    highlight.MoveTo((float)(MENU_Y + choice * MENU_GAP));
+    highlight.Update(delta);
 }
 
 
@@ -85,7 +79,7 @@ void ConfigMenu::Render(Renderer& renderer)
 
     renderer.DrawFilledRoundRect(
         MENU_X - 20,
-        (int)displayHighlightY - 6,
+        (int)highlight.Get() - 6,
         ITEM_W + 40,
         ITEM_H - 4,
         UILayout::HL_RADIUS,
@@ -174,7 +168,6 @@ void ConfigMenu::HandleInput(int key)
     if(config == nullptr) return;
     if(confirmSave) return;
 
-    hlSpeed = HL_ANIM_SPEED;   // [新增] 键盘：慢速
 
     if(key == 1)
     {
@@ -304,7 +297,6 @@ void ConfigMenu::HandleMouseMove(int x, int y)
         if(x >= ix && x < ix + ITEM_W &&
            y >= iy && y < iy + ITEM_H)
         {
-            hlSpeed = HL_ANIM_SPEED_FAST;   // [新增] 鼠标：快速
             choice = i;
             return;
         }

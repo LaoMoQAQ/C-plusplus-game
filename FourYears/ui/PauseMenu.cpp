@@ -16,7 +16,7 @@ PauseMenu::PauseMenu()
     items[5] = "设置";
     items[6] = "返回标题";
 
-    displayHighlightY = (float)MENU_Y;
+    highlight.Snap((float)MENU_Y);
 }
 
 
@@ -24,14 +24,8 @@ PauseMenu::PauseMenu()
 
 void PauseMenu::Update(float delta)
 {
-    float target = (float)(MENU_Y + choice * MENU_GAP);
-
-    float diff = target - displayHighlightY;
-
-    if(diff > -0.5f && diff < 0.5f)
-        displayHighlightY = target;
-    else
-        displayHighlightY += diff * SmoothFactor(hlSpeed, delta);
+    highlight.MoveTo((float)(MENU_Y + choice * MENU_GAP));
+    highlight.Update(delta);
 
 
     // 入场动画：每次进暂停菜单都重新播一遍
@@ -108,7 +102,7 @@ void PauseMenu::Render(Renderer& renderer)
     // 高亮块
     renderer.DrawFilledRoundRect(
         MENU_X - 14,
-        (int)displayHighlightY - 8,
+        (int)highlight.Get() - 8,
         ITEM_W + 28,
         ITEM_H,
         UILayout::HL_RADIUS,
@@ -168,7 +162,6 @@ void PauseMenu::HandleInput(int key)
         if(choice < 0)
             choice = ITEM_COUNT - 1;
 
-        hlSpeed = HL_ANIM_SPEED_FAST;
     }
     else if(key == SDLK_DOWN)
     {
@@ -177,7 +170,6 @@ void PauseMenu::HandleInput(int key)
         if(choice >= ITEM_COUNT)
             choice = 0;
 
-        hlSpeed = HL_ANIM_SPEED_FAST;
     }
 }
 
@@ -195,10 +187,9 @@ int PauseMenu::GetChoice() const
 void PauseMenu::Reset()
 {
     choice = 0;
-    displayHighlightY = (float)MENU_Y;
+    highlight.Snap((float)MENU_Y);
 
     appear = 0.0f;
-    hlSpeed = HL_ANIM_SPEED;
 }
 
 
@@ -214,8 +205,7 @@ void PauseMenu::HandleMouseMove(int x, int y)
         if(x >= ix && x < ix + ITEM_W + 28 &&
            y >= iy && y < iy + ITEM_H)
         {
-            hlSpeed = HL_ANIM_SPEED_FAST;
-            choice = i;
+                choice = i;
             return;
         }
     }

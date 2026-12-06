@@ -44,7 +44,7 @@ void ChapterMenu::Reset()
     choice = 0;
     scroll = 0;
     appear = 0.0f;
-    displayHighlightY = (float)LIST_Y;
+    highlight.Snap((float)LIST_Y);
 }
 
 
@@ -90,15 +90,8 @@ void ChapterMenu::Update(float delta)
 
 
     // 高亮块平滑跟随
-    float target =
-        (float)(LIST_Y + (choice - scroll) * LIST_GAP);
-
-    float diff = target - displayHighlightY;
-
-    if(diff > -0.5f && diff < 0.5f)
-        displayHighlightY = target;
-    else
-        displayHighlightY += diff * SmoothFactor(HL_ANIM_SPEED, delta);
+    highlight.MoveTo((float)(LIST_Y + (choice - scroll) * LIST_GAP));
+    highlight.Update(delta);
 
 
     // 入场动画
@@ -156,13 +149,13 @@ void ChapterMenu::Render(Renderer& renderer)
 
     // ---- 高亮块 ----
     //
-    // 用 displayHighlightY（Update 里平滑过的值），
+    // 用 highlight 的当前值（Update 里补间算出来的），
     // 不用 choice 直接算出来的目标位置，
     // 否则鼠标移动时高亮块会瞬移，没有过渡动画。
 
     renderer.DrawFilledRoundRect(
         PANEL_X + PAD_X - 14,
-        (int)displayHighlightY - 8,
+        (int)highlight.Get() - 8,
         PANEL_W - PAD_X * 2 + 28,
         ROW_H,
         UILayout::HL_RADIUS,

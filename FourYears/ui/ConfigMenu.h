@@ -66,13 +66,11 @@ private:
     bool confirmSave = false;
 
 
-    float displayHighlightY = 180.0f;
+    // 高亮块滑动（时间驱动补间）
+    SlideAnim highlight;
 
     // [新增] 双速度
-    static constexpr float HL_ANIM_SPEED      = 0.25f;
-    static constexpr float HL_ANIM_SPEED_FAST = 0.55f;
 
-    float hlSpeed = HL_ANIM_SPEED;
 
 };
 

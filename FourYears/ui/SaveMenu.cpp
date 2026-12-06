@@ -162,19 +162,8 @@ void SaveMenu::Update(float delta)
 {
     SDL_Rect r = SlotRect(choice);
 
-    float tx = (float)r.x;
-    float ty = (float)r.y;
-
-    float dx = tx - displayX;
-    float dy = ty - displayY;
-
-    float f = SmoothFactor(hlSpeed, delta);
-
-    if(dx > -0.5f && dx < 0.5f) displayX = tx;
-    else                        displayX += dx * f;
-
-    if(dy > -0.5f && dy < 0.5f) displayY = ty;
-    else                        displayY += dy * f;
+    highlight.MoveTo((float)r.x, (float)r.y);
+    highlight.Update(delta);
 }
 
 
@@ -215,8 +204,8 @@ void SaveMenu::Render(Renderer& renderer)
     if(!IsRenaming())
     {
         renderer.DrawFilledRoundRect(
-            (int)displayX - 6,
-            (int)displayY - 6,
+            (int)highlight.X() - 6,
+            (int)highlight.Y() - 6,
             CELL_W + 12,
             CELL_H + 12,
             UILayout::HL_RADIUS,
@@ -396,7 +385,6 @@ void SaveMenu::HandleInput(int key)
 {
     if(IsRenaming()) return;
 
-    hlSpeed = HL_ANIM_SPEED;
 
 
     int col = (choice - 1) / ROWS;
@@ -550,7 +538,6 @@ void SaveMenu::HandleMouseMove(int x, int y)
 
     if(slot > 0)
     {
-        hlSpeed = HL_ANIM_SPEED_FAST;
         choice = slot;
     }
 }

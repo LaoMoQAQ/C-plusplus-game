@@ -89,15 +89,13 @@ private:
     static constexpr Uint8 PAUSE_OVERLAY_A = 70;
 
 
-    float displayHighlightY = (float)MENU_Y;
+    // 高亮块滑动（时间驱动补间）
+    SlideAnim highlight;
 
     // 入场动画：0 -> 1
     float appear = 0.0f;
 
-    static constexpr float HL_ANIM_SPEED      = 0.25f;
-    static constexpr float HL_ANIM_SPEED_FAST = 0.55f;
 
-    float hlSpeed = HL_ANIM_SPEED;
 
 };
 

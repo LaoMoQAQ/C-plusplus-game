@@ -34,6 +34,151 @@ inline float SmoothFactor(float perFrame, float delta)
 }
 
 
+
+// ==========================================================
+// 高亮块滑动（时间驱动补间）
+// ==========================================================
+//
+// 原来各处都用指数逼近：
+//     display += (target - display) * SmoothFactor(speed, delta)
+//
+// 两个问题：
+//   1. 指数逼近没有「起停」感——一开始就冲，然后越来越慢，
+//      松手时尾巴拖得很长，看起来不够利落。
+//   2. 连续快按时，每次都从当前位置重新逼近，
+//      速度会叠加得忽快忽慢。
+//
+// 这里改成时间驱动的补间：
+//   记录起点、终点和已播放时间，每帧按进度算缓动值。
+//   优点：时长固定、曲线可控、连按时起点接得上。
+//
+// 用 EaseOutCubic 起步快、收尾稳，接近常见 UI 的手感。
+
+class SlideAnim
+{
+public:
+
+    // duration：一次完整滑动耗时（秒）
+    explicit SlideAnim(float duration = 0.16f)
+        : duration(duration)
+    {
+        if(this->duration < 0.01f)
+            this->duration = 0.01f;
+    }
+
+
+    // 立即定位（初始化 / 重置时用）
+    void Snap(float value)
+    {
+        from = value;
+        to = value;
+        current = value;
+        elapsed = duration;
+    }
+
+
+    // 改变目标位置，从当前位置重新起跳
+    void MoveTo(float target)
+    {
+        if(std::fabs(target - to) < 0.01f)
+            return;
+
+        // 从当前显示位置出发，避免连按时跳变
+        from = current;
+        to = target;
+        elapsed = 0.0f;
+    }
+
+
+    void Update(float delta)
+    {
+        if(elapsed >= duration)
+        {
+            current = to;
+            return;
+        }
+
+        elapsed += delta;
+
+        if(elapsed >= duration)
+        {
+            current = to;
+            return;
+        }
+
+        float t = elapsed / duration;
+
+        // EaseOutCubic：起步快、收尾平滑
+        float u = 1.0f - t;
+        float eased = 1.0f - u * u * u;
+
+        current = from + (to - from) * eased;
+    }
+
+
+    float Get() const { return current; }
+
+    float Target() const { return to; }
+
+    bool Settled() const { return elapsed >= duration; }
+
+
+private:
+
+    float duration = 0.16f;
+
+    float from = 0.0f;
+    float to = 0.0f;
+    float current = 0.0f;
+
+    float elapsed = 0.0f;   // 已播放时长（秒）
+};
+
+
+
+// ==========================================================
+// 二维高亮块滑动（存档格用）
+// ==========================================================
+//
+// 存档页是 2 列 x 5 行的网格，高亮块要在两个方向上同时滑动。
+// 内部就是两个 SlideAnim，共享同一套缓动。
+
+class SlideAnim2D
+{
+public:
+
+    explicit SlideAnim2D(float duration = 0.16f)
+        : animX(duration), animY(duration) {}
+
+    void Snap(float x, float y)
+    {
+        animX.Snap(x);
+        animY.Snap(y);
+    }
+
+    void MoveTo(float x, float y)
+    {
+        animX.MoveTo(x);
+        animY.MoveTo(y);
+    }
+
+    void Update(float delta)
+    {
+        animX.Update(delta);
+        animY.Update(delta);
+    }
+
+    float X() const { return animX.Get(); }
+    float Y() const { return animY.Get(); }
+
+
+private:
+
+    SlideAnim animX;
+    SlideAnim animY;
+};
+
+
 // ==========================================================
 // 所有菜单共用的布局、颜色与枚举
 // ==========================================================

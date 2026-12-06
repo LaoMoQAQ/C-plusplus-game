@@ -71,7 +71,8 @@ private:
 
     int scroll = 0;
 
-    float displayHighlightY = 0.0f;
+    // 高亮块滑动（时间驱动补间）
+    SlideAnim highlight;
 
     float appear = 0.0f;
 
@@ -93,7 +94,6 @@ private:
 
     static constexpr int VISIBLE_ROWS = 10;
 
-    static constexpr float HL_ANIM_SPEED = 0.25f;
 
 };
 

@@ -11,7 +11,7 @@ StartMenu::StartMenu()
     items[2] = "设置";
     items[3] = "退出游戏";
 
-    displayHighlightY = (float)MENU_Y;
+    highlight.Snap((float)MENU_Y);
 }
 
 
@@ -29,14 +29,9 @@ void StartMenu::SetFontManager(FontManager* fm)
 
 void StartMenu::Update(float delta)
 {
-    float target = (float)(MENU_Y + choice * MENU_GAP);
+    highlight.MoveTo((float)(MENU_Y + choice * MENU_GAP));
+    highlight.Update(delta);
 
-    float diff = target - displayHighlightY;
-
-    if(diff > -0.5f && diff < 0.5f)
-        displayHighlightY = target;
-    else
-        displayHighlightY += diff * SmoothFactor(hlSpeed, delta);
 }
 
 
@@ -90,7 +85,7 @@ void StartMenu::Render(Renderer& renderer)
     // 高亮块（平滑位置）
     renderer.DrawFilledRoundRect(
         MENU_X - 20,
-        (int)displayHighlightY - 6,
+        (int)highlight.Get() - 6,
         ITEM_W + 40,
         ITEM_H - 4,
         UILayout::HL_RADIUS,
@@ -124,7 +119,6 @@ void StartMenu::Render(Renderer& renderer)
 void StartMenu::HandleInput(int key)
 {
     // [新增] 键盘切换：慢速动画
-    hlSpeed = HL_ANIM_SPEED;
 
     if(key == 1)
     {
@@ -153,7 +147,6 @@ void StartMenu::HandleMouseMove(int x, int y)
            y >= iy && y < iy + ITEM_H)
         {
             // [新增] 鼠标移动：快速动画，几乎跟手
-            hlSpeed = HL_ANIM_SPEED_FAST;
             choice = i;
             return;
         }
